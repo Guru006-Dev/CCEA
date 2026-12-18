@@ -7,6 +7,7 @@ The tags used are in `backend/attack_data/signature_tags.csv` (one row per signa
 | File | What it is |
 |---|---|
 | `signature_tag_graph.png` | The graph as cards: one card per tag shared by at least two swappable signatures (31 cards). Signatures on the same card are related. The 24 signatures with no related signature are listed at the bottom. |
+| `ontology_view.png` | A drawing of the ontology as it is structured in Protege: the class tree and properties (Classes tab) and a real slice of individuals linked by `hasTag`, `relatedTo` and `belongsToObjective` (what OntoGraf shows). Drawn from the OWL file; it is not a screenshot of Protege. |
 | `CCEA_signature_tag_graph.owl` | The same graph for Protege / WebProtege (File > Open, or upload). Individuals = signatures; `hasTag` links a signature to its tags; `relatedTo` links two signatures that share a tag. Covers the 81 swappable signatures that have a tag. |
 
 A shared tag is a loose link, so signatures are called related, never equivalent.

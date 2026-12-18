@@ -25,13 +25,13 @@ def result(ev):
 
 
 def test_reproduces_notebook(result):
-    """Same numbers as section 8 of the notebook for sample 15232 (seed 232)."""
+    """Sample 15232 (seed 232) with the ATT&CK-only related rule (mam's single-swap table)."""
     assert result["seed"] == 232
     assert result["F_original"] == pytest.approx(0.7942553767756007, abs=1e-12)
-    assert result["F_evolved"] == pytest.approx(0.7586816316062998, abs=1e-12)
-    assert result["generations_run"] == 32
-    assert len(result["swaps"]) == 19
-    assert result["found_in_repo"]["n_samples"] == 59
+    assert result["F_evolved"] == pytest.approx(0.7500842638570028, abs=1e-12)
+    assert result["generations_run"] == 23
+    assert len(result["swaps"]) == 2
+    assert result["found_in_repo"]["n_samples"] == 0
 
 
 def test_first_defense_is_iteration_one(result):
@@ -54,7 +54,7 @@ def test_stopping_rule(result):
 
 
 def test_slots(ev):
-    """Every original signature is a slot; related slots offer only neighbours, random slots 4 random choices;
+    """Every original signature is a slot; related slots offer only neighbours sharing an ATT&CK ID, other slots are fixed;
     no slot offers another slot's original signature or the blank id."""
     rng = random.Random(0)
     for h in ("15232", "29178"):
@@ -67,8 +67,6 @@ def test_slots(ev):
             assert "nan" not in others and not (set(others) & set(orig))
             if s.kind == "related":
                 assert set(others) <= set(ev.neighbors[s.original])
-            elif s.kind == "random":
-                assert len(others) == ae.N_RANDOM_CHOICES
             else:
                 assert others == []
 
@@ -82,7 +80,7 @@ def test_every_attack_has_no_duplicates(ev):
 
 
 def test_swaps_are_labelled(result):
-    assert all(s["link"] in ("related", "random") for s in result["swaps"])
+    assert all(s["link"] == "related" for s in result["swaps"])
     assert all(s["new"] != "nan" for s in result["swaps"])
 
 

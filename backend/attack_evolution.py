@@ -1,9 +1,8 @@
 """Attack evolution as a cooperative coevolutionary algorithm (CCEA), mirroring the defense side.
 
 Every signature of the uploaded sample is a *slot*. A slot's choices are the signature itself plus its
-neighbours in the knowledge graph (signatures that share an MBC / ATT&CK tag). A signature with no neighbour
-gets itself plus 4 random signatures from the pool, fixed for the whole run. A signature with no defense data
-(or a blank id) keeps itself.
+neighbours: signatures that share an ATT&CK technique ID (attack_data/signature_attck.csv, built from the pinned
+MBC snapshot as in mam's single-swap check). A signature with no neighbour, no defense data or a blank id keeps itself.
 
 Each generation builds one attack by taking one choice from every slot (unexplored first, then exploration
 with p_e, otherwise the choice with the best credit, then mutation with p_m; the same rules as
@@ -30,7 +29,6 @@ HERE = Path(__file__).resolve().parent
 DATA = HERE / 'attack_data'
 LIBRARY_CSV = HERE / 'sample_data' / 'CCE_all_samples.csv'
 REPO_URL = 'https://zenodo.org/records/23403681'
-N_RANDOM_CHOICES = 4      # extra choices for a signature with no neighbour (the median neighbour count)
 
 # ccea_core seeds Python's global random generator, so defense runs must not overlap.
 _LOCK = threading.Lock()
@@ -44,9 +42,12 @@ def _read(path):
 def _load_static():
     names = {str(int(r['Signature_ID'])): r['Signature_Name'].lower() for r in _read(HERE / 'mappings' / 'signature_id_name.csv')}
     dnames = {str(r['Defense_ID']): r['Defense_Name'] for r in _read(HERE / 'mappings' / 'defense_id_name.csv')}
+    name2id = {v: k for k, v in names.items()}
     tags = {}
-    for r in _read(DATA / 'signature_tags.csv'):
-        tags.setdefault(str(r['Signature_ID']), set()).add(r['technique'])
+    for r in _read(DATA / 'signature_attck.csv'):   # mam's rule: related = shares an ATT&CK ID
+        sid = name2id.get(r['Signature_Name'].strip().lower())
+        if sid:
+            tags.setdefault(sid, set()).add(r['ATTCK_ID'].strip())
     ref, n_ref = [], 0
     for r in _read(DATA / 'reference_ransomware_signature_sets.csv'):
         n_ref += 1
@@ -86,7 +87,7 @@ class Choice:
 @dataclass
 class Slot:
     original: str
-    kind: str                     # 'related' (itself + neighbours), 'random' (itself + 4 random), 'fixed' (itself only)
+    kind: str                     # 'related' (itself + neighbours sharing an ATT&CK ID), 'fixed' (itself only)
     choices: list
 
 
@@ -128,12 +129,7 @@ class Evolver:
                 out.append(Slot(s, 'fixed', [Choice(s)]))
                 continue
             nbrs = [x for x in self.neighbors.get(s, []) if x not in taken]
-            if nbrs:
-                out.append(Slot(s, 'related', [Choice(s)] + [Choice(x) for x in nbrs]))
-            else:
-                free = [x for x in self.pool if x not in taken]
-                pick = rng.sample(free, min(N_RANDOM_CHOICES, len(free)))
-                out.append(Slot(s, 'random', [Choice(s)] + [Choice(x) for x in pick]))
+            out.append(Slot(s, 'related', [Choice(s)] + [Choice(x) for x in nbrs]) if nbrs else Slot(s, 'fixed', [Choice(s)]))
         return out
 
     def attack_rows(self, h, attack_sigs, borrowed, rng):

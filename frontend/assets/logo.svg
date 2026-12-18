@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="CCEA Optimizer">
+  <title>CCEA Optimizer</title>
+  <defs>
+    <!-- one dragon (left side, facing the king); the right one is its mirror -->
+    <g id="dragon">
+      <!-- body: curls from under the king, out and up to the neck -->
+      <path d="M60 114 C30 112 12 92 14 68 C15 54 22 46 31 44" fill="none" stroke="#0b0a0d" stroke-width="8" stroke-linecap="round"/>
+      <!-- back spikes -->
+      <path d="M13 80 L4 78 L14 72 Z M15 62 L7 56 L18 55 Z" fill="#0b0a0d"/>
+      <!-- head: horn, brow, snout, open jaw -->
+      <path d="M27 48 L22 26 L35 36 L46 37 L55 41 L50 44 L44 44 L52 51 L42 52 L35 50 Z" fill="#0b0a0d"/>
+      <circle cx="39" cy="41" r="2.2" fill="#e0a458"/>
+    </g>
+  </defs>
+  <use href="#dragon"/>
+  <use href="#dragon" transform="translate(128 0) scale(-1 1)"/>
+  <!-- king -->
+  <g fill="#0b0a0d">
+    <rect x="61" y="12" width="6" height="18" rx="1"/>
+    <rect x="55" y="17" width="18" height="6" rx="1"/>
+    <path d="M51 34 H77 L72 56 H56 Z"/>
+    <rect x="53" y="59" width="22" height="5" rx="2"/>
+    <path d="M57 68 H71 L75 92 H53 Z"/>
+    <rect x="48" y="95" width="32" height="6" rx="2"/>
+    <rect x="44" y="104" width="40" height="7" rx="2"/>
+  </g>
+</svg>

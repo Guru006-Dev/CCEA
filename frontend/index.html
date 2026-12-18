@@ -3,18 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>Intelligence Designed To Evolve</title>
+  <title>CCEA Optimizer: best defense for every ransomware signature</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
-  <link href="https://db.onlinewebfonts.com/c/8cb707a9b8a73f8a7403336b861c3074?family=BubbledotICG-FinePos" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet"
         href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
         integrity="sha512-SnH5WK+bZxgPHs44uWIX+LLJAJ9/2PkPKZ5QiAj6Ta86w+fsb2TkcmfRyVX3pBnMFcV7oQPJkl9QevSCWr3W6A=="
         crossorigin="anonymous" referrerpolicy="no-referrer" />
 
-  <link rel="icon" href="assets/logo.webp" />
+  <link rel="icon" href="assets/logo.png" type="image/png" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body data-view="landing">
@@ -31,7 +30,7 @@
     <!-- ============ HEADER ============ -->
     <header class="header">
       <a class="logo" href="#" aria-label="CCEA Optimizer home">
-        <img src="assets/logo.webp" alt="" width="52" height="52" />
+        <img src="assets/logo.png" alt="" width="52" height="52" />
       </a>
 
       <nav class="nav" aria-label="Primary">
@@ -43,42 +42,38 @@
       <a href="#" class="signin" data-cta>Run analysis</a>
 
       <button class="burger" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-menu">
-        <span></span><span></span><span></span>
+        <i class="burger-icon" aria-hidden="true"><span></span><span></span></i>
       </button>
     </header>
 
     <!-- ============ HERO ============ -->
     <main class="hero">
       <div class="trust anim" style="--d:.05s">
-        <span class="avatars">
-          <span class="avatar a1"><i class="fa-brands fa-python"></i></span>
-          <span class="avatar a2"><i class="fa-brands fa-js"></i></span>
-          <span class="avatar a3"><i class="fa-brands fa-github"></i></span>
-        </span>
-        <span class="trust-pill">Finds the optimal defense combination</span>
+        <span class="trust-pill">Cooperative coevolution &middot; MITRE ATT&amp;CK</span>
       </div>
 
       <h1 class="headline anim">
-        <span style="--hd:.12s">Intelligence</span>
-        <span style="--hd:.3s">Designed To Evolve</span>
+        <span style="--hd:.12s">Best defense for</span>
+        <span style="--hd:.3s">every ransomware signature</span>
       </h1>
 
       <p class="subhead anim" style="--d:.28s">
-        Upload a signature&ndash;defense report and the cooperative coevolutionary
-        engine returns the optimal defense combination and its fitness.
+        Upload a report of signatures and defenses (.csv or .xlsx) and get the strongest defense for each sample, with its score.
       </p>
 
-      <button class="cta anim" style="--d:.4s" data-cta>Get Started</button>
-
-      <label class="rs-toggle anim" style="--d:.46s">
+      <div class="options">
+      <label class="rs-toggle anim" style="--d:.36s">
         <input type="checkbox" id="use-llm" />
-        <span>Use LLM for reduced severity</span>
+        <span>Use LLM for reduced severity <small>estimate severity with the LLM instead of the CSV</small></span>
       </label>
 
-      <label class="rs-toggle anim" style="--d:.5s">
+      <label class="rs-toggle anim" style="--d:.4s">
         <input type="checkbox" id="evolve" />
-        <span>Also evolve the attack</span>
+        <span>Also evolve the attack <small>swap signatures that share an ATT&amp;CK ID, then defend again</small></span>
       </label>
+      </div>
+
+      <button class="cta anim" style="--d:.46s" data-cta>Choose a report</button>
 
       <!-- drag/drop hint shown on dragover -->
       <div class="drop-hint" aria-hidden="true">Drop your .csv / .xlsx report</div>
@@ -90,22 +85,22 @@
       <div class="stat anim" style="--d:.5s">
         <span class="stat-ico">#</span>
         <span class="stat-val" data-target="17" data-suffix="" data-decimals="0">0</span>
-        <span class="stat-label">Malware Samples</span>
+        <span class="stat-label">Samples in the bundled data</span>
       </div>
       <div class="stat anim" style="--d:.58s">
         <span class="stat-ico">*</span>
         <span class="stat-val" data-target="2823" data-suffix="" data-decimals="0">0</span>
-        <span class="stat-label">Defense Candidates</span>
+        <span class="stat-label">Defense candidates in it</span>
       </div>
       <div class="stat anim" style="--d:.66s">
         <span class="stat-ico">%</span>
         <span class="stat-val" data-target="0.79" data-suffix="" data-decimals="2">0</span>
-        <span class="stat-label">Mean Best Fitness</span>
+        <span class="stat-label">Its mean defense score</span>
       </div>
       <div class="stat anim" style="--d:.74s">
         <span class="stat-ico">&lt;</span>
         <span class="stat-val" data-target="100" data-suffix="" data-decimals="0">0</span>
-        <span class="stat-label">Max Generations</span>
+        <span class="stat-label">Generations at most</span>
       </div>
     </footer>
   </div>
@@ -113,7 +108,7 @@
   <!-- ============ ANALYZING OVERLAY ============ -->
   <div class="analyzing" aria-live="polite">
     <div class="analyzing-inner">
-      <span class="analyzing-mark">&gt;_</span>
+      <img class="analyzing-mark" src="assets/logo.png" alt="" width="72" height="72" />
       <p class="analyzing-text">Evaluating&hellip;</p>
       <div class="analyzing-bar" hidden><span></span></div>
       <p class="analyzing-prog" hidden></p>
@@ -132,6 +127,7 @@
       </div>
 
       <h2 class="results-title">Optimal defense strategy</h2>
+      <p class="results-sub" data-summary></p>
 
       <p class="results-warn" role="status" hidden></p>
 
@@ -157,7 +153,7 @@
       <li><span class="flow-n">5</span><div><b>Share the credit</b><p>The combination&rsquo;s fitness is recorded on every candidate that took part, so good team-players get chosen more often.</p></div></li>
       <li><span class="flow-n">6</span><div><b>Converge</b><p>Repeat until every candidate has been tried and the best combination hasn&rsquo;t improved for 20 generations.</p></div></li>
       <li><span class="flow-n">7</span><div><b>Result</b><p>The highest-fitness defense combination for each sample, plus its convergence curve.</p></div></li>
-      <li><span class="flow-n">8</span><div><b>Evolve the attack (optional)</b><p>With &ldquo;Also evolve the attack&rdquo; ticked, every signature becomes a slot whose choices are itself plus its related signatures (shared MITRE tag), or 4 random ones if it has none. The attack evolves like the defense: each generation picks one choice per slot, the defense answers, and every choice gets the credit 1 &minus; F. It stops like the defense: 20 generations without a harder sample, 100 at most.</p></div></li>
+      <li><span class="flow-n">8</span><div><b>Evolve the attack (optional)</b><p>With &ldquo;Also evolve the attack&rdquo; ticked, every signature becomes a slot whose choices are itself plus its related signatures (shared ATT&amp;CK ID); a signature with none stays as it is. The attack evolves like the defense: each generation picks one choice per slot, the defense answers, and every choice gets the credit 1 &minus; F. It stops like the defense: 20 generations without a harder sample, 100 at most.</p></div></li>
       <li><span class="flow-n">9</span><div><b>Look it up in a public repository</b><p>The evolved sample is checked against 2,330 real ransomware samples (MLRan), which the attack never uses: which real samples are fully inside it because of the evolution. The page then shows the best defense before and after.</p></div></li>
     </ol>
   </div>

@@ -204,3 +204,6 @@ def _combinations_csv(result: dict) -> StreamingResponse:
 # attack evolution routes (separate file; the defense routes above are unchanged)
 from attack_routes import router as _attack_router  # noqa: E402
 app.include_router(_attack_router)
+
+from single_swap_routes import router as _single_swap_router  # noqa: E402
+app.include_router(_single_swap_router)

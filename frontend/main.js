@@ -24,6 +24,7 @@ function setView(v) { body.setAttribute("data-view", v); if (v !== "results") wi
    scroll FX  (results view only)
    ============================================================ */
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+if (reduceMotion) document.querySelector(".bg-video")?.pause();
 
 const progBar = document.createElement("div");
 progBar.className = "scroll-prog";
@@ -292,12 +293,12 @@ function setProgress(done, total, label, warnings = 0) {
   bar.hidden = false;
   prog.hidden = false;
   if (total) {
-    fill.style.width = Math.max(3, (done / total) * 100).toFixed(1) + "%";
+    fill.style.transform = `scaleX(${Math.max(0.03, done / total).toFixed(3)})`;
     prog.textContent = `${done} / ${total} signature–defense pairs evaluated`
       + (warnings ? `  ·  ${warnings} could not be scored` : "")
       + (label ? `\n${label}` : "");
   } else {
-    fill.style.width = "6%";
+    fill.style.transform = "scaleX(0.06)";
     prog.textContent = label || "Starting…";
   }
 }
@@ -321,6 +322,7 @@ function renderResults(data, filename) {
   $(".results-filename").textContent = filename;
 
   const a = data.aggregate.best_fitness;
+  $("[data-summary]").innerHTML = `<b>${data.aggregate.n_samples}</b> sample${data.aggregate.n_samples === 1 ? "" : "s"} · mean defense score <b>${fmt(a.mean, 3)}</b> (from <b>${fmt(a.min, 3)}</b> to <b>${fmt(a.max, 3)}</b>) · higher is better`;
   $("[data-agg]").innerHTML = [
     ["Samples", data.aggregate.n_samples],
     ["Mean best fitness", fmt(a.mean, 4)],
@@ -332,8 +334,8 @@ function renderResults(data, filename) {
 
   const tabs = $("[data-tabs]");
   tabs.innerHTML = data.samples.map(s => {
-    const name = s.label || s.hash;
-    return `<button class="tab" role="tab" data-hash="${s.hash}">${name}</button>`;
+    const name = s.label && s.label !== s.hash ? `${s.label} <small>${s.hash}</small>` : s.hash;
+    return `<button class="tab" role="tab" data-hash="${s.hash}" title="Sample ${s.hash}">${name}</button>`;
   }).join("");
   $$(".tab", tabs).forEach(t => t.addEventListener("click", () => {
     activeHash = t.dataset.hash;
@@ -405,8 +407,8 @@ function drawChart(history) {
         {
           label: "Best fitness so far",
           data: history.map(h => h.best_fitness_so_far),
-          borderColor: "#ffffff",
-          backgroundColor: "rgba(255,255,255,.08)",
+          borderColor: "#e0a458",
+          backgroundColor: "rgba(224,164,88,.10)",
           borderWidth: 2, pointRadius: 0, tension: 0, fill: true, stepped: true,
         },
         {

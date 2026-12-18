@@ -12,7 +12,7 @@
   llmBox?.addEventListener("change", sync);
   sync();
 
-  let evoJob = null, evo = null, evoStatus = "", evoProg = null, evoCharts = [], showAll = false;
+  let evoJob = null, evo = null, evoStatus = "", evoProg = null, evoCharts = [], showAll = false, showCharts = false;
 
   const baseAnalyze = analyze;
   const baseRenderPanel = renderPanel;
@@ -118,40 +118,39 @@
     if (!s) {
       sec.innerHTML = `<h3 class="evo-title">Attack evolution</h3>
         <p class="evo-status">${esc(evoStatus || "Waiting for results…")}</p>
-        ${evoProg != null ? `<div class="evo-bar"><span style="width:${Math.max(4, evoProg * 100).toFixed(0)}%"></span></div>` : ""}`;
+        ${evoProg != null ? `<div class="evo-bar"><span style="transform:scaleX(${Math.max(0.04, evoProg).toFixed(3)})"></span></div>` : ""}`;
       return;
     }
 
-    const rel = s.swaps.filter(w => w.link === "related").length;
-    const rnd = s.swaps.length - rel;
     const stop = s.stopped_by === "patience" ? "stopped after 20 generations without a harder sample" : "stopped at the 100-generation limit";
     const changedRows = s.defense_before_after.filter(r => r.status !== "same");
     const rows = showAll ? s.defense_before_after : changedRows;
 
     sec.innerHTML = `
       <h3 class="evo-title">Attack evolution</h3>
-      <p class="evo-sub">Each signature of the sample can change to a related signature (shared MITRE tag), or to one of 4 random ones if it has none.
+      <p class="evo-sub">Each signature of the sample can change to a related signature (one that shares an ATT&amp;CK ID); signatures with no related one stay as they are.
         The attack evolves like the defense (a CCEA) and keeps the version that is hardest to defend; the defense answers every version.</p>
 
       <div class="evo-cards">
         ${card("Defense score F", `${fmt(s.F_original, 4)} → ${fmt(s.F_evolved, 4)}`, "original → evolved sample")}
         ${card("Attack score 1 − F", `${fmt(1 - s.F_original, 3)} → ${fmt(1 - s.F_evolved, 3)}`, "higher = harder to defend")}
-        ${card("Signatures changed", `${s.swaps.length} <small>of ${s.slots.total}</small>`, `${rel} related · ${rnd} random`)}
+        ${card("Signatures changed", `${s.swaps.length} <small>of ${s.slots.total}</small>`, `${s.slots.related} of ${s.slots.total} signatures have a related one`)}
         ${card("Generations", s.generations_run, `best found in generation ${s.best_generation}`)}
       </div>
 
       ${repoBlock(s.found_in_repo)}
 
+      <details class="evo-details"${showCharts ? " open" : ""}><summary>Show the evolution charts</summary>
       <div class="evo-charts">
         <div class="evo-chart"><h4>Attack evolution</h4><div class="chart-box"><canvas id="evo-att"></canvas></div></div>
         <div class="evo-chart"><h4>Defense on the original and the evolved sample</h4><div class="chart-box"><canvas id="evo-def"></canvas></div></div>
-      </div>
+      </div></details>
 
       <h4 class="evo-h">Signatures that changed</h4>
       ${s.swaps.length ? `<div class="tbl-scroll"><table class="combo">
         <thead><tr><th>Original signature</th><th></th><th>Evolved signature</th><th>Link</th></tr></thead>
         <tbody>${s.swaps.map(w => `<tr class="in"><td>${esc(w.old_name)}</td><td class="arrow">→</td><td>${esc(w.new_name)}</td>
-          <td><span class="st st-${w.link}">${w.link === "related" ? "related (shared tag)" : "random"}</span></td></tr>`).join("")}</tbody>
+          <td><span class="st st-${w.link}">shared ATT&amp;CK ID</span></td></tr>`).join("")}</tbody>
       </table></div>` : `<p class="evo-status">No signature changed: no evolved version was harder to defend than the original sample.</p>`}
 
       <div class="evo-h evo-h-row"><h4>Best defense, before and after</h4>
@@ -170,6 +169,7 @@
         <button class="download evo-dl"><i class="fa-solid fa-download"></i> Attack evolution results (CSV)</button>
       </div>`;
 
+    $(".evo-details", sec).addEventListener("toggle", e => { showCharts = e.target.open; });
     $(".evo-dl", sec).addEventListener("click", download);
     $$(".evo-filter button", sec).forEach(b => b.addEventListener("click", () => { showAll = b.dataset.f === "all"; renderEvo(); }));
 

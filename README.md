@@ -3,7 +3,8 @@
 Upload a malware report (CSV or XLSX) and get the **best defense for every triggered signature**, found by a
 cooperative coevolutionary algorithm (CCEA). An optional second step, **Also evolve the attack**, lets the attack
 change its signatures (also as a CCEA) to find the version that is hardest to defend, then looks the evolved sample up
-in a public repository of real ransomware.
+in a public repository of real ransomware. A third option, **Single-swap check (one ATT&CK swap)**, tests every
+one-signature ATT&CK swap against exact signature lists in MLRan and scores any matched variant with the defense.
 
 ```
 CCEA-Optimizer/
@@ -14,11 +15,14 @@ CCEA-Optimizer/
     jobs.py               in-memory job registry used by the async routes
     attack_evolution.py   the attack CCEA (same algorithm, turned around)
     attack_routes.py      /api/evolve routes (kept apart so the defense routes stay unchanged)
+    single_swap.py        single-swap ATT&CK check against MLRan + defense evaluation
+    single_swap_routes.py /api/single-swap and /api/single-swap/{id}/download routes
+    build_signature_attck.py one-off builder for attack_data/signature_attck.csv
     mappings/             signature id -> name, defense id -> name
     sample_data/          CCE_single_sample.csv, CCE_all_samples.csv/.xlsx (17 samples, 2,823 rows) = the dataset
-    attack_data/          MITRE/MBC tags per signature + 2,330 real ransomware signature lists (MLRan), sources in its README
-    tests/                parity test, jobs, async route, attack evolution
-  frontend/               static page: upload -> results (index.html, main.js, evolution.js, styles.css)
+    attack_data/          MITRE/MBC tags per signature, signature_attck.csv, + 2,330 real ransomware signature lists (MLRan), sources in its README
+    tests/                parity test, jobs, async route, attack evolution, single-swap check
+  frontend/               static page: upload -> results (index.html, main.js, evolution.js, single_swap.js, styles.css)
   docs/                   the knowledge graph of related signatures: picture (png) and Protege file (owl)
   run.bat / run.ps1       start backend (port 8000) and frontend (port 5500) on Windows
 ```
